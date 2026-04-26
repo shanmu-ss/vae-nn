@@ -1,0 +1,32 @@
+# Auto-Encoding Variational Bayes — Frey Face experiment (paper §5)
+# Gaussian decoder for continuous-valued data, 28x20 = 560-dim
+
+experiment:
+  name: frey_vae_paper
+  seed: 1234
+  out_dir: runs/frey
+
+data:
+  dataset: frey
+  data_dir: ./data
+  batch_size: 100
+  num_workers: 2
+
+model:
+  decoder_type: gaussian      # Frey Face -> Gaussian (Appendix C.2)
+  input_dim: 560              # 28 * 20
+  hidden_dim: 500
+  latent_dim: 10              # paper uses similar dim ranges; 10 is a sensible default
+  activation: tanh
+  init_std: 0.01
+
+training:
+  optimizer: adagrad
+  lr: 0.02
+  weight_decay_prior_var: 1.0
+  num_mc_samples: 1
+  epochs: 200
+  log_every: 50
+  eval_every: 1
+  ckpt_every: 10
+  early_stop_patience: 30

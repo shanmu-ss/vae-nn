@@ -1,0 +1,6 @@
+label,latent_dim,optimizer,activation,lr,epochs,final_test_elbo,elapsed_s
+Nz=2 (paper),2,adagrad,tanh,0.02,5,-177.0697,72.4
+Nz=5 (paper),5,adagrad,tanh,0.02,5,-147.5267,74.8
+Nz=20 (paper),20,adagrad,tanh,0.02,5,-135.8647,73.8
+"Nz=20, Adam lr=1e-3",20,adam,tanh,0.001,5,-102.9323,79.0
+"Nz=20, ReLU",20,adagrad,relu,0.02,5,-129.4305,75.5

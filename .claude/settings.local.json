@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(conda env *)",
+      "PowerShell(conda env list)",
+      "PowerShell($paths = @\\(\"$env:USERPROFILE\\\\miniconda3\\\\Scripts\\\\conda.exe\",\"$env:USERPROFILE\\\\anaconda3\\\\Scripts\\\\conda.exe\",\"$env:USERPROFILE\\\\miniforge3\\\\Scripts\\\\conda.exe\",\"C:\\\\ProgramData\\\\miniconda3\\\\Scripts\\\\conda.exe\",\"C:\\\\ProgramData\\\\Anaconda3\\\\Scripts\\\\conda.exe\"\\); foreach \\($p in $paths\\) { if \\(Test-Path $p\\) { Write-Output $p } })",
+      "PowerShell(& \"$env:USERPROFILE\\\\miniconda3\\\\Scripts\\\\conda.exe\" env list)"
+    ]
+  }
+}

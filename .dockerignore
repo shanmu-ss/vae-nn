@@ -1,0 +1,30 @@
+# --- VCS / IDE ---
+.git
+.gitignore
+.idea
+.vscode
+
+# --- Python build artefacts ---
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+.mypy_cache
+.ruff_cache
+*.egg-info
+build
+dist
+
+# --- Local data and runs (never bake into image) ---
+data
+runs
+mlruns
+*.pt
+*.ckpt
+
+# --- Notebooks ---
+*.ipynb_checkpoints
+
+# --- OS junk ---
+.DS_Store
+Thumbs.db

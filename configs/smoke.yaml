@@ -1,0 +1,27 @@
+experiment:
+  name: smoke
+  seed: 0
+  out_dir: /tmp/runs/smoke
+data:
+  dataset: mnist
+  data_dir: /tmp/data
+  binarize: true
+  batch_size: 64
+  num_workers: 0
+model:
+  decoder_type: bernoulli
+  input_dim: 784
+  hidden_dim: 32
+  latent_dim: 4
+  activation: tanh
+  init_std: 0.01
+training:
+  optimizer: adagrad
+  lr: 0.02
+  weight_decay_prior_var: 1.0
+  num_mc_samples: 1
+  epochs: 1
+  log_every: 100
+  eval_every: 1
+  ckpt_every: 1
+  early_stop_patience: 0

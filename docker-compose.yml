@@ -1,0 +1,32 @@
+services:
+  train:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: vae-paper:cpu
+    container_name: vae-train
+    command: ["scripts.train", "--config", "configs/mnist.yaml"]
+    volumes:
+      - ./runs:/app/runs
+      - ./data:/app/data
+      - ./mlruns:/app/mlruns
+    environment:
+      - MLFLOW_TRACKING_URI=file:/app/mlruns
+
+  tensorboard:
+    image: tensorflow/tensorflow:2.16.1
+    container_name: vae-tensorboard
+    command: tensorboard --logdir /runs --bind_all --port 6006
+    ports:
+      - "6006:6006"
+    volumes:
+      - ./runs:/runs:ro
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.16.2
+    container_name: vae-mlflow
+    command: mlflow ui --backend-store-uri /mlruns --host 0.0.0.0 --port 5000
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlruns:/mlruns
