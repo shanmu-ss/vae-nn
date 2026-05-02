@@ -1,0 +1,66 @@
+# Azure ML Command Job — train the paper-faithful VAE on MNIST.
+#
+# Submit with:
+#   az ml job create --file azureml/job_train.yml --workspace-name <WS> --resource-group <RG>
+#
+# What this YAML does:
+#   * Reuses the existing `scripts/train.py` as the entry point.
+#   * Mounts an Azure ML data asset at runtime and passes its path via
+#     --data_dir, exercising the override added to scripts/train.py.
+#   * Writes outputs to the standard ${{outputs.run_dir}} directory which
+#     Azure ML will auto-upload to the workspace blob store when the job
+#     finishes.
+#
+# Replace placeholders (anything in <ANGLE_BRACKETS>) with your workspace
+# values before submitting.
+
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+
+display_name: vae-mnist-train
+experiment_name: vae-paper
+
+# ---------- Inputs (data) -------------------------------------------------
+# `mnist_data` is registered as an Azure ML File Dataset that contains the
+# MNIST raw files in the layout TorchVision expects (MNIST/raw/...).
+# At runtime Azure ML mounts the dataset and substitutes ${{inputs.training_data}}
+# with the local mount path. We pass that path through to scripts/train.py
+# via --data_dir.
+inputs:
+  training_data:
+    type: uri_folder
+    path: azureml:mnist_data:1     # <-- replace with your registered asset
+
+# ---------- Outputs -------------------------------------------------------
+# Azure ML creates a writable folder for each output and uploads its contents
+# to the workspace blob store at job completion.
+outputs:
+  run_dir:
+    type: uri_folder
+    mode: rw_mount
+
+# ---------- Code & command ------------------------------------------------
+# `code` is the local folder uploaded as the working directory of the job.
+# We point it at the repo root so `scripts/train.py` can import the `vae/`
+# package.
+code: ../
+
+# The actual training command. Notice how `--data_dir` and `--out_dir` are
+# wired to Azure ML's input/output URIs.
+command: >
+  python -m scripts.train
+  --config configs/mnist.yaml
+  --data_dir ${{inputs.training_data}}
+  --out_dir  ${{outputs.run_dir}}
+
+# ---------- Environment & compute -----------------------------------------
+environment: azureml:vae-paper-env@latest
+compute: azureml:gpu-cluster      # <-- replace with your compute target name
+
+# Optional: distribute over multiple GPUs/nodes (left commented out — the
+# paper's batch size of 100 is too small to benefit, but it's the hook).
+# distribution:
+#   type: pytorch
+#   process_count_per_instance: 1
+# resources:
+#   instance_count: 1

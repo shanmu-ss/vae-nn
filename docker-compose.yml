@@ -1,18 +1,50 @@
+# Common train config — shared by both cpu and gpu services via YAML anchor.
+# Override the config file:  VAE_CONFIG=configs/frey.yaml docker compose up train
+x-train-common: &train-common
+  command: ["scripts.train", "--config", "${VAE_CONFIG:-configs/mnist.yaml}"]
+  volumes:
+    - ./runs:/app/runs
+    - ./data:/app/data
+    - ./mlruns:/app/mlruns
+  environment:
+    - MLFLOW_TRACKING_URI=file:/app/mlruns
+
 services:
+  # --- CPU (default) ---------------------------------------------------------
+  # docker compose up train
   train:
+    <<: *train-common
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        BASE_IMAGE: python:3.11-slim
     image: vae-paper:cpu
     container_name: vae-train
-    command: ["scripts.train", "--config", "configs/mnist.yaml"]
-    volumes:
-      - ./runs:/app/runs
-      - ./data:/app/data
-      - ./mlruns:/app/mlruns
-    environment:
-      - MLFLOW_TRACKING_URI=file:/app/mlruns
 
+  # --- GPU -------------------------------------------------------------------
+  # docker compose --profile gpu up train-gpu
+  # Requires: NVIDIA Container Toolkit installed on the host.
+  # Build once:  docker compose --profile gpu build train-gpu
+  train-gpu:
+    <<: *train-common
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BASE_IMAGE: "${CUDA_IMAGE:-nvidia/cuda:12.1.1-runtime-ubuntu22.04}"
+    image: "vae-paper:${CUDA_TAG:-gpu}"
+    container_name: vae-train-gpu
+    profiles: ["gpu"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: "${GPU_COUNT:-all}"
+              capabilities: [gpu]
+
+  # --- Utilities -------------------------------------------------------------
   tensorboard:
     image: tensorflow/tensorflow:2.16.1
     container_name: vae-tensorboard

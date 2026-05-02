@@ -1,0 +1,26 @@
+# Azure ML conda environment for the paper-faithful VAE.
+# Used by `azureml/job_train.yml` as a curated environment definition.
+#
+# Build/register it with:
+#   az ml environment create --file azureml/environment.yml
+name: vae-paper-env
+channels:
+  - conda-forge
+  - pytorch
+  - nvidia
+dependencies:
+  - python=3.11
+  - pip>=24.0
+  - pip:
+      # Pinned to match what the codebase was developed and validated on.
+      # Keep this list in sync with requirements.txt (subset only — Azure ML's
+      # base image already provides CUDA, so we don't need cuda-toolkit).
+      - torch>=2.0
+      - torchvision>=0.15
+      - numpy>=1.24
+      - pyyaml>=6.0
+      - matplotlib>=3.7
+      - scipy>=1.10
+      - tensorboard>=2.13
+      - tqdm>=4.65
+      - mlflow>=2.10           # Azure ML auto-logs to MLflow if installed

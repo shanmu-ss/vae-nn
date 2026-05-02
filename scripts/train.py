@@ -27,6 +27,12 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--config", type=str, required=True, help="Path to YAML config")
     p.add_argument("--out_dir", type=str, default=None, help="Override output dir")
     p.add_argument(
+        "--data_dir",
+        type=str,
+        default=None,
+        help="Override dataset directory (e.g. for Azure ML mounted inputs)",
+    )
+    p.add_argument(
         "--mlflow",
         action="store_true",
         help="Enable MLflow tracking (requires `pip install mlflow`)",
@@ -46,6 +52,13 @@ def main() -> None:
 
     out_dir = Path(args.out_dir or cfg["experiment"]["out_dir"])
     out_dir.mkdir(parents=True, exist_ok=True)
+
+    # Allow Azure ML / SageMaker / any external orchestrator to inject the
+    # dataset path without editing the YAML. CLI > env var > YAML default.
+    if args.data_dir:
+        cfg["data"]["data_dir"] = args.data_dir
+    elif "AZUREML_DATA_DIR" in __import__("os").environ:
+        cfg["data"]["data_dir"] = __import__("os").environ["AZUREML_DATA_DIR"]
     logger = setup_logger(out_dir, name=cfg["experiment"]["name"])
 
     seed = int(cfg["experiment"]["seed"])

@@ -1,4 +1,8 @@
-# Auto-Encoding Variational Bayes — Paper-Faithful Implementation
+
+
+
+
+   # Auto-Encoding Variational Bayes — Paper-Faithful Implementation
 
 A production-grade PyTorch implementation of the original VAE from
 **Kingma & Welling (2013), "Auto-Encoding Variational Bayes"** (arXiv:1312.6114),
@@ -132,12 +136,35 @@ docker run --gpus all --rm -v $(pwd)/runs:/app/runs vae-paper:gpu \
     scripts.train --config configs/mnist.yaml
 ```
 
-Or use docker-compose to bring up training + TensorBoard + MLflow UI:
+Or use docker-compose, which provides separate CPU and GPU training services plus
+TensorBoard and MLflow sidecars:
 
 ```bash
-docker compose up
+# CPU training (default)
+docker compose up train
+
+# GPU training — requires NVIDIA Container Toolkit on the host
+docker compose --profile gpu build train-gpu   # build once
+docker compose --profile gpu up train-gpu
+
+# Start the monitoring sidecars independently
+docker compose up tensorboard mlflow
 # TensorBoard: http://localhost:6006
 # MLflow UI:   http://localhost:5000
+```
+
+Three parameters can be overridden at runtime without editing the file:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `VAE_CONFIG` | `configs/mnist.yaml` | Config file passed to `scripts.train` |
+| `CUDA_IMAGE` | `nvidia/cuda:12.1.1-runtime-ubuntu22.04` | Base image used for the GPU build |
+| `GPU_COUNT` | `all` | Number of GPUs to reserve (`all` or an integer) |
+
+```bash
+# Example: Frey Face training on 1 GPU with a custom CUDA base
+GPU_COUNT=1 VAE_CONFIG=configs/frey.yaml \
+    docker compose --profile gpu up train-gpu
 ```
 
 ### MLflow tracking (opt-in)
@@ -168,5 +195,4 @@ make test          # unit tests
 make train-mnist   # full MNIST training with MLflow
 make eval-mnist    # ELBO + samples + manifold on best checkpoint
 make docker        # build container
-```
 ```

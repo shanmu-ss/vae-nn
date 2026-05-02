@@ -1,10 +1,10 @@
 experiment:
   name: smoke
   seed: 0
-  out_dir: /tmp/runs/smoke
+  out_dir: ./runs/smoke
 data:
   dataset: mnist
-  data_dir: /tmp/data
+  data_dir: ./data
   binarize: true
   batch_size: 64
   num_workers: 0

@@ -37,6 +37,27 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH"
 
+# CUDA base images (Ubuntu) ship without Python. Install python3.11 and create
+# *all three* symlinks so the venv resolves AND the ENTRYPOINT (which uses
+# `python`, not `python3.11`) works.
+#
+# Why three symlinks?
+#   /usr/local/bin/python3.11  <- the venv's `bin/python` chain points here
+#   /usr/local/bin/python3     <- common alias scripts use
+#   /usr/local/bin/python      <- what the Dockerfile ENTRYPOINT calls
+#
+# The conditional only handles the apt install (no-op on python:3.11-slim).
+# The symlinks always run because they are idempotent and harmless.
+RUN if ! command -v python3 >/dev/null 2>&1; then \
+      apt-get update \
+      && apt-get install -y --no-install-recommends python3.11 python3.11-venv \
+      && rm -rf /var/lib/apt/lists/*; \
+    fi \
+    && PYBIN="$(command -v python3.11 || command -v python3 || command -v python)" \
+    && ln -sf "$PYBIN" /usr/local/bin/python3.11 \
+    && ln -sf "$PYBIN" /usr/local/bin/python3      \
+    && ln -sf "$PYBIN" /usr/local/bin/python
+
 # Non-root user — never run as root in production
 RUN groupadd --gid 1000 vae \
     && useradd  --uid 1000 --gid vae --shell /bin/bash --create-home vae
